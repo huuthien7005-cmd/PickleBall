@@ -1,0 +1,288 @@
+﻿@using WebApplication1.Areas.Admin.ViewModels
+@model CategoryListViewModel
+
+@{
+    ViewData["Title"] = "Quản Lý Danh Mục";
+}
+
+@Html.AntiForgeryToken()
+<div class="content p-0">
+    <div class="shadow-sm px-5 py-3 shadow-lg">
+        <h5 class="mb-0 fw-semibold">Quản Lý Danh Mục</h5>
+    </div>
+
+    <div class="px-5">
+        <div class="d-flex justify-content-between align-items-center mt-5">
+            <a asp-action="Create" class="btn btn-danger">
+                Thêm Danh Mục Mới
+                <i class="fas fa-plus"></i>
+            </a>
+            <button id="normalizeOrderBtn" class="btn btn-outline-primary">
+                <i class="fas fa-sort-numeric-down"></i>
+                Chuẩn hóa thứ tự
+            </button>
+        </div>
+
+        <table id="categoriesTable" class="table table-striped my-5">
+            <thead>
+                <tr>
+                    <th width="50" class="text-center">
+                        <i class="fas fa-grip-vertical text-muted"></i>
+                    </th>
+                    <th width="60" class="text-center">STT</th>
+                    <th>Tên Danh Mục</th>
+                    <th>Mô Tả</th>
+                    <th>Số Sản Phẩm</th>
+                    <th>Trạng Thái</th>
+                    <th>Ngày Tạo</th>
+                    <th>Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody id="categoriesTableBody">
+                @if (Model.Categories.Any())
+                {
+                    @foreach (var category in Model.Categories)
+                    {
+                        <tr data-id="@category.Id" style="cursor: move;">
+                            <td class="text-center drag-handle">
+                                <i class="fas fa-grip-vertical text-secondary" style="cursor: grab;"></i>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-secondary">@category.DisplayOrder</span>
+                            </td>
+                            <td>@category.Name</td>
+                            <td>@category.Description</td>
+                            <td>@category.ProductCount sản phẩm</td>
+                            <td>
+                                <span class="badge @(category.IsActive ? "text-bg-success" : "text-bg-secondary")">
+                                    @(category.IsActive ? "Hoạt động" : "Tạm dừng")
+                                </span>
+                            </td>
+                            <td>@category.CreatedAtFormatted</td>
+                            <td>
+                                <button class="btn btn-danger btn-sm" onclick="deleteCategory(@category.Id)">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                <a asp-action="Edit" asp-route-id="@category.Id" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center">
+                            Chưa có danh mục nào
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <div class="w-100 d-flex align-items-center justify-content-center mt-3">
+                @Html.Pagination("Index", "Categories", Model.CurrentPage, Model.TotalPages)
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <!-- SortableJS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+
+    <script>
+        function deleteCategory(id) {
+            Swal.fire({
+                title: 'Xóa danh mục?',
+                text: 'Bạn có chắc chắn muốn xóa danh mục này?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Xóa',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                    const token = tokenInput ? tokenInput.value : '';
+
+                    fetch(`/Admin/Categories/Delete/${id}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': token
+                        }
+                    })
+                        .then(response => {
+                            if (response.ok) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Đã xóa!',
+                                    text: 'Danh mục đã được xóa thành công.',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            } else if (response.status === 400) {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Lỗi xác thực!',
+                                    text: 'Thiếu hoặc sai AntiForgeryToken.'
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Lỗi!',
+                                    text: 'Không thể xóa danh mục. Vui lòng thử lại.'
+                                });
+                            }
+                        })
+                        .catch(() => {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi mạng!',
+                                text: 'Đã có lỗi xảy ra khi gửi yêu cầu.'
+                            });
+                        });
+                }
+            });
+        }
+
+        // Initialize Sortable
+        document.addEventListener('DOMContentLoaded', function () {
+            const tbody = document.getElementById('categoriesTableBody');
+
+            if (tbody && tbody.querySelectorAll('tr[data-id]').length > 0) {
+                const sortable = Sortable.create(tbody, {
+                    handle: '.drag-handle',
+                    animation: 150,
+                    ghostClass: 'sortable-ghost',
+                    dragClass: 'sortable-drag',
+                    onEnd: function (evt) {
+                        // Lấy thứ tự mới của các categories
+                        const rows = tbody.querySelectorAll('tr[data-id]');
+                        const categoryIds = Array.from(rows).map(row => parseInt(row.getAttribute('data-id')));
+
+                        // Gọi API để save thứ tự mới
+                        saveNewOrder(categoryIds);
+                    }
+                });
+            }
+
+            // Nút Chuẩn hóa thứ tự
+            const normalizeBtn = document.getElementById('normalizeOrderBtn');
+            if (normalizeBtn) {
+                normalizeBtn.addEventListener('click', function () {
+                    Swal.fire({
+                        title: 'Chuẩn hóa thứ tự?',
+                        text: 'Hệ thống sẽ tự động sắp xếp lại thứ tự các danh mục thành 1, 2, 3...',
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonText: 'Đồng ý',
+                        cancelButtonText: 'Hủy'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            normalizeOrder();
+                        }
+                    });
+                });
+            }
+        });
+
+        function saveNewOrder(categoryIds) {
+            fetch('/Admin/Categories/Reorder', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(categoryIds)
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        // Reload ngay, không hiển thị popup
+                        location.reload();
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi!',
+                            text: data.message || 'Không thể lưu thứ tự mới'
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Lỗi!',
+                        text: 'Đã có lỗi xảy ra khi lưu thứ tự: ' + error.message
+                    });
+                });
+        }
+
+        function normalizeOrder() {
+            fetch('/Admin/Categories/NormalizeOrder', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        // Reload ngay, không hiển thị popup
+                        location.reload();
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi!',
+                            text: data.message || 'Không thể chuẩn hóa thứ tự'
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Lỗi!',
+                        text: 'Đã có lỗi xảy ra khi chuẩn hóa thứ tự: ' + error.message
+                    });
+                });
+        }
+    </script>
+
+    <style>
+        .sortable-ghost {
+            opacity: 0.4;
+            background: #f8f9fa;
+        }
+
+        .sortable-drag {
+            opacity: 1;
+            background: #fff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .drag-handle:active {
+            cursor: grabbing !important;
+        }
+
+        tr[data-id]:hover {
+            background-color: #f8f9fa;
+        }
+    </style>
+}

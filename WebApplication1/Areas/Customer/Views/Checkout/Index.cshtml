@@ -1,0 +1,261 @@
+@model WebApplication1.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "Đặt Hàng";
+}
+
+<style>
+    .custom-dash {
+        border-bottom: 1px dashed #dee2e6;
+    }
+
+    .form-select.is-invalid,
+    .form-control.is-invalid {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25);
+    }
+</style>
+
+<main class="body">
+    <div class="cart-top mt-5 d-flex align-items-center justify-content-center flex-wrap gap-5">
+        <a class="d-flex align-items-center gap-2 nav-link" asp-area="Customer" asp-controller="CartItems"
+           asp-action="Index">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span class="fs-5 fw-light">Giỏ Hàng</span>
+        </a>
+
+        <i class="fa-solid fa-arrow-right"></i>
+
+        <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span class="fs-4 fw-bold text-danger">Đặt Hàng</span>
+        </div>
+
+        <i class="fa-solid fa-arrow-right"></i>
+
+        <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-check-circle"></i>
+            <span class="fs-5 fw-light">Hoàn Thành Đơn Hàng</span>
+        </div>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="container mt-3">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fa-solid fa-circle-exclamation me-2"></i>
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="container mt-3">
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fa-solid fa-circle-check me-2"></i>
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+
+    <div class="checkout-main container mt-5">
+        <div class="row p-0">
+            <form id="checkoutForm" asp-area="Customer" asp-controller="Checkout" asp-action="PlaceOrder" method="post"
+                  class="col-xl-8 col-sm-12 shadow-sm p-4 rounded-3 border d-flex flex-column gap-4">
+                @Html.AntiForgeryToken()
+
+                <div class="d-flex align-items-center justify-content-between">
+                    <h4 class="text-start fw-bold mb-0">Địa Chỉ Giao Hàng</h4>
+                </div>
+
+                <div class="row p-0">
+                    <div class="col-xl-6 col-sm-12 mb-4">
+                        <label for="CustomerName" class="form-label">
+                            Họ Và Tên <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" asp-for="CustomerName" name="CustomerName" id="CustomerName" class="form-control" placeholder="Nhập họ và tên" required>
+                        <span asp-validation-for="CustomerName" class="text-danger"></span>
+                    </div>
+                    <div class="col-xl-6 col-sm-12 mb-4">
+                        <label for="CustomerEmail" class="form-label">Email <span class="text-danger">*</span></label>
+                        <input type="email" asp-for="CustomerEmail" name="CustomerEmail" id="CustomerEmail" class="form-control" placeholder="Nhập email" required>
+                        <span asp-validation-for="CustomerEmail" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 mb-4">
+                        <label for="CustomerPhone" class="form-label">
+                            Số Điện Thoại <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" asp-for="CustomerPhone" name="CustomerPhone" id="CustomerPhone" class="form-control"
+                               placeholder="Nhập số điện thoại" required>
+                        <span asp-validation-for="CustomerPhone" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 mb-4">
+                        <label for="AddressDetail" class="form-label">
+                            Địa Chỉ Giao Hàng <span class="text-danger">*</span>
+                        </label>
+                        <textarea asp-for="AddressDetail" name="AddressDetail" id="AddressDetail" cols="10" rows="3" class="form-control"
+                                  placeholder="Nhập địa chỉ giao hàng đầy đủ (số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố)" required></textarea>
+                        <span asp-validation-for="AddressDetail" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 mb-4">
+                        <label for="Note" class="form-label">Ghi Chú Đơn Hàng</label>
+                        <textarea asp-for="Note" name="Note" id="Note" cols="10" rows="3" class="form-control"
+                                  placeholder="Ghi chú cho người bán (tùy chọn)"></textarea>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12 col-md-6">
+                        <h5 class="text-left fw-medium mb-0 d-flex align-items-center gap-2 mb-2">
+                            <i class="fa-solid fa-credit-card"></i>
+                            <span>Phương Thức Thanh Toán <span class="text-danger">*</span></span>
+                        </h5>
+
+                        <select asp-for="PaymentMethod" name="PaymentMethod" id="PaymentMethod" class="form-select" required>
+                            <option value="">-- Chọn phương thức thanh toán --</option>
+                            <option value="COD">Thanh Toán Khi Nhận Hàng (COD)</option>
+                            <option value="VNPAY">Thanh Toán Qua VNPAY</option>
+                        </select>
+                        <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <button type="submit" id="btnPlaceOrder"
+                        class="btn btn-danger position-fixed end-0 bottom-0 me-5 mb-5 z-2 btn-lg">
+                    Hoàn Thành Đơn Hàng
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="col-xl-4 col-sm-12">
+                <div class="shadow-sm px-3 rounded-3 border d-flex flex-column gap-3 pt-2 pb-4">
+                    <h5 class="text-start mt-3 fw-bold">ĐƠN HÀNG</h5>
+
+                    <div class="custom-dash d-flex flex-column gap-2 pb-3">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <p class="mb-1 fw-medium">Tạm Tính</p>
+                            <p class="mb-1 fw-medium">@Model.SubTotal.ToString("N0")đ</p>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between">
+                            <p class="mb-1 fw-medium">Giảm Giá</p>
+                            <p class="mb-1 fw-medium">@Model.Discount.ToString("N0")đ</p>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between">
+                            <p class="mb-1 fw-medium">Phí Vận Chuyển</p>
+                            <p class="mb-1 fw-medium text-success">Miễn Phí</p>
+                        </div>
+                    </div>
+
+                    <div class="custom-dash d-flex flex-column gap-2 pb-3">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <h5 class="mb-0 text-danger fw-bold">Tổng Tiền</h5>
+                            <h5 class="mb-0 text-danger fw-bold">@Model.Total.ToString("N0")đ</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container shadow-sm border my-5">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Ảnh</th>
+                    <th>Sản Phẩm</th>
+                    <th>Giá</th>
+                    <th>Số Lượng</th>
+                    <th>Thành Tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < Model.CartItems.Count; i++)
+                {
+                    var item = Model.CartItems[i];
+                    <tr>
+                        <td>@(i + 1)</td>
+                        <td>
+                            <img src="@item.ProductImageUrl" alt="@item.ProductName" width="50px" class="img-fluid">
+                        </td>
+                        <td>
+                            <h6>@item.ProductName</h6>
+                        </td>
+                        <td>@item.UnitPrice.ToString("N0")đ</td>
+                        <td>@item.Quantity</td>
+                        <td>@item.SubTotal.ToString("N0")đ</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function () {
+            console.log('=== Checkout page loaded ===');
+            
+            // Log form action và check xem nó có được render đúng không
+            var formAction = $('#checkoutForm').attr('action');
+            var formMethod = $('#checkoutForm').attr('method');
+            console.log('Form action:', formAction);
+            console.log('Form method:', formMethod);
+            
+            // Debug: In ra tất cả input elements trong form
+            $('#checkoutForm input, #checkoutForm textarea, #checkoutForm select').each(function() {
+                console.log('Input:', $(this).attr('name'), 'ID:', $(this).attr('id'), 'Value:', $(this).val());
+            });
+            
+            // Intercept form submit để debug
+            $('#checkoutForm').on('submit', function (e) {
+                console.log('=== Form submit event fired ===');
+                
+                // Lấy data từ form
+                var formData = $(this).serialize();
+                console.log('Serialized form data:', formData);
+                
+                // Log từng field
+                console.log('CustomerName:', $('#CustomerName').val());
+                console.log('CustomerEmail:', $('#CustomerEmail').val());
+                console.log('CustomerPhone:', $('#CustomerPhone').val());
+                console.log('AddressDetail:', $('#AddressDetail').val());
+                console.log('PaymentMethod:', $('#PaymentMethod').val());
+                console.log('Note:', $('#Note').val());
+                
+                // Kiểm tra validation
+                var isValid = this.checkValidity();
+                console.log('Form HTML5 validation:', isValid);
+                
+                if (!isValid) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.classList.add('was-validated');
+                    console.log('Form validation failed - preventing submit');
+                    return false;
+                }
+                
+                console.log('Form is valid, submitting to:', formAction);
+                // Không prevent default - để form submit bình thường
+            });
+
+            // Log khi button được click
+            $('#btnPlaceOrder').on('click', function (e) {
+                console.log('=== Submit button clicked ===');
+                var form = document.getElementById('checkoutForm');
+                if (!form.checkValidity()) {
+                    console.log('Form is invalid, showing validation messages');
+                    form.classList.add('was-validated');
+                }
+            });
+        });
+    </script>
+}

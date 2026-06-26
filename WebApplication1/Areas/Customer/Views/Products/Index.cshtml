@@ -1,0 +1,145 @@
+@model WebApplication1.ViewModels.ProductListViewModel
+
+@{
+    ViewData["Title"] = Model.CategoryName;
+}
+
+<main class="body">
+    <div class="container mt-5">
+        <div class="row p-0">
+            <div class="col-xl-2 col-md-6 col-sm-12">
+                @await Component.InvokeAsync("CategorySidebar", new { currentCategorySlug = Model.CurrentCategorySlug })
+            </div>
+
+            <div class="col-xl-10 col-sm-12">
+                <div class="custom-dash pb-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <h1 class="fs-4 fw-bold">
+                            @Model.CategoryName
+                        </h1>
+                    </div>
+                </div>
+
+                @{
+                    var newestUrl = Url.Action("Index", "Products", new { area = "Customer", categorySlug = Model.CurrentCategorySlug, sort = "newest", featured = Model.IsFeaturedFilter ? true : (bool?)null });
+                    var nameAscUrl = Url.Action("Index", "Products", new { area = "Customer", categorySlug = Model.CurrentCategorySlug, sort = "nameAsc", featured = Model.IsFeaturedFilter ? true : (bool?)null });
+                    var nameDescUrl = Url.Action("Index", "Products", new { area = "Customer", categorySlug = Model.CurrentCategorySlug, sort = "nameDesc", featured = Model.IsFeaturedFilter ? true : (bool?)null });
+                    var priceDescUrl = Url.Action("Index", "Products", new { area = "Customer", categorySlug = Model.CurrentCategorySlug, sort = "priceDesc", featured = Model.IsFeaturedFilter ? true : (bool?)null });
+                    var priceAscUrl = Url.Action("Index", "Products", new { area = "Customer", categorySlug = Model.CurrentCategorySlug, sort = "priceAsc", featured = Model.IsFeaturedFilter ? true : (bool?)null });
+                }
+
+                <div class="d-flex align-items-center gap-5 justify-content-start my-4">
+                    <span class="d-block">Sắp Xếp Theo</span>
+                    <select name="sort" id="sort" class="form-select" style="width: 300px;" onchange="location.href = this.value;">
+                        @if (Model.CurrentSort == "newest")
+                        {
+                            <option value="@newestUrl" selected>Sản Phẩm Mới Nhất</option>
+                        }
+                        else
+                        {
+                            <option value="@newestUrl">Sản Phẩm Mới Nhất</option>
+                        }
+
+                        @if (Model.CurrentSort == "nameAsc")
+                        {
+                            <option value="@nameAscUrl" selected>Tên A - Z</option>
+                        }
+                        else
+                        {
+                            <option value="@nameAscUrl">Tên A - Z</option>
+                        }
+
+                        @if (Model.CurrentSort == "nameDesc")
+                        {
+                            <option value="@nameDescUrl" selected>Tên Z - A</option>
+                        }
+                        else
+                        {
+                            <option value="@nameDescUrl">Tên Z - A</option>
+                        }
+
+                        @if (Model.CurrentSort == "priceDesc")
+                        {
+                            <option value="@priceDescUrl" selected>Giá Cao - Thấp</option>
+                        }
+                        else
+                        {
+                            <option value="@priceDescUrl">Giá Cao - Thấp</option>
+                        }
+
+                        @if (Model.CurrentSort == "priceAsc")
+                        {
+                            <option value="@priceAscUrl" selected>Giá Thấp - Cao</option>
+                        }
+                        else
+                        {
+                            <option value="@priceAscUrl">Giá Thấp - Cao</option>
+                        }
+                    </select>
+
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               id="featuredCheck"
+                               @(Model.IsFeaturedFilter ? "checked=\"checked\"" : "")
+                               onchange="location.href='@Url.Action("Index", "Products", new { area = "Customer", categorySlug = Model.CurrentCategorySlug, sort = Model.CurrentSort, featured = !Model.IsFeaturedFilter })'">
+                        <label class="form-check-label ms-1" for="featuredCheck">
+                            Xu hướng
+                        </label>
+                    </div>
+
+                </div>
+
+
+                <div class="row mt-3 row-gap-4">
+                    @foreach (var product in Model.Products)
+                    {
+                        var imageUrl = product.Images?.FirstOrDefault()?.ImageUrl ?? "https://phutungnhapkhauchinhhang.com/wp-content/uploads/2020/06/default-thumbnail.jpg";
+                        var finalPrice = product.DiscountPrice ?? product.Price;
+                        var discountPercent = product.DiscountPrice.HasValue ? Math.Round((1 - (product.DiscountPrice.Value / product.Price)) * 100) : 0;
+
+                        <div class="col-xl-2 col-md-4 col-6">
+                            <div class="card position-relative custom-card-hover">
+                                <a href="/product/@product.Slug" class="nav-link p-2">
+                                    <img src="@imageUrl" class="img-fluid card-img-top"
+                                         style="height: 240px !important;object-fit: cover;">
+                                </a>
+                                <div class="card-body p-2">
+                                    <a class="nav-link fs-7" href="/product/@product.Slug">
+                                        @product.Name
+                                    </a>
+
+                                    <div class="d-flex align-items-center justify-content-start gap-2">
+                                        <p class="text-danger fw-bold mb-0">
+                                            @finalPrice.ToString("N0")đ
+                                        </p>
+                                        @if (product.DiscountPrice.HasValue)
+                                        {
+                                            <p class="mb-0 fs-8 text-decoration-line-through">
+                                                @product.Price.ToString("N0")đ
+                                            </p>
+                                        }
+                                    </div>
+                                </div>
+
+                                @if (discountPercent > 0)
+                                {
+                                    <span class="badge text-bg-danger position-absolute p-2">
+                                        @discountPercent%
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @if (Model.Products.Count == 0)
+                {
+                    <div class="text-center mt-5">
+                        <p class="text-muted">Không có sản phẩm nào trong danh mục này.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</main>

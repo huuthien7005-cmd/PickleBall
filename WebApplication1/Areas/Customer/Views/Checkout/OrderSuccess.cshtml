@@ -1,0 +1,116 @@
+@{
+    ViewData["Title"] = "Đặt Hàng Thành Công";
+    var order = ViewBag.Order as WebApplication1.Models.Entities.Order;
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-body text-center p-5">
+                    <div class="mb-4">
+                        <i class="fa-solid fa-circle-check text-success" style="font-size: 5rem;"></i>
+                    </div>
+
+                    <h2 class="text-success fw-bold mb-3">Đặt Hàng Thành Công!</h2>
+                    <p class="text-muted mb-4">
+                        Cảm ơn bạn đã đặt hàng. Đơn hàng của bạn đã được tiếp nhận và đang chờ xác nhận.
+                    </p>
+
+                    <div class="alert alert-info mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>Mã Đơn Hàng:</strong>
+                            <span class="fs-6 fw-bold">@order?.OrderNumber</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>Tổng Tiền:</strong>
+                            <span class="text-danger fs-5 fw-bold">@order?.Total.ToString("N0")đ</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>Phương Thức Thanh Toán:</strong>
+                            <span class="text-dark">Thanh Toán Khi Nhận Hàng (COD)</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>Trạng Thái:</strong>
+                            <span class="text-dark">Thành công</span>
+                        </div>
+                    </div>
+
+                    <div class="border-top pt-4 mb-4">
+                        <h5 class="fw-bold mb-3">Thông Tin Giao Hàng</h5>
+                        <div class="text-start">
+                            <p class="mb-2"><strong>Người Nhận:</strong> @order.CustomerName</p>
+                            <p class="mb-2"><strong>Email:</strong> @order.CustomerEmail</p>
+                            <p class="mb-2"><strong>Số Điện Thoại:</strong> @order.CustomerPhone</p>
+                            <p class="mb-2"><strong>Địa Chỉ:</strong> @order.ShippingAddress</p>
+                            @if (!string.IsNullOrEmpty(order.Note))
+                            {
+                                <p class="mb-2"><strong>Ghi Chú:</strong> @order.Note</p>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="border-top pt-4">
+                        <h5 class="fw-bold mb-3">Chi Tiết Đơn Hàng</h5>
+                        <table class="table table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Sản Phẩm</th>
+                                    <th>Số Lượng</th>
+                                    <th>Đơn Giá</th>
+                                    <th>Thành Tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var detail in order.OrderDetails)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <img src="@detail.ProductImage" alt="@detail.ProductName" width="50" class="img-fluid">
+                                                <span>@detail.ProductName</span>
+                                            </div>
+                                        </td>
+                                        <td>@detail.Quantity</td>
+                                        <td>@detail.UnitPrice.ToString("N0")đ</td>
+                                        <td>@detail.Total.ToString("N0")đ</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <td colspan="3" class="text-end"><strong>Tạm Tính:</strong></td>
+                                    <td><strong>@order.SubTotal.ToString("N0")đ</strong></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="text-end"><strong>Phí Vận Chuyển:</strong></td>
+                                    <td><strong class="text-success">Miễn Phí</strong></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="text-end"><strong>Tổng Cộng:</strong></td>
+                                    <td><strong class="text-danger fs-5">@order.Total.ToString("N0")đ</strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div class="mt-4">
+                        <p class="text-muted mb-4">
+                            Chúng tôi sẽ liên hệ với bạn để xác nhận đơn hàng trong thời gian sớm nhất.
+                            Vui lòng kiểm tra email hoặc số điện thoại để nhận thông tin cập nhật về đơn hàng. (TEST)
+                        </p>
+
+                        <div class="d-flex gap-3 justify-content-center">
+                            <a asp-area="Customer" asp-controller="OrderHistory" asp-action="Index" class="btn btn-danger btn-lg">
+                                <i class="fa-solid fa-list"></i> Xem Đơn Hàng Của Tôi
+                            </a>
+                            <a asp-area="Customer" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                                <i class="fa-solid fa-home"></i> Về Trang Chủ
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

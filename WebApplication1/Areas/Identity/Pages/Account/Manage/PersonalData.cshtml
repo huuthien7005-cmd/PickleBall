@@ -1,0 +1,27 @@
+﻿@page
+@model PersonalDataModel
+@{
+    ViewData["Title"] = "Personal Data";
+    ViewData["ActivePage"] = ManageNavPages.PersonalData;
+}
+
+<h3>@ViewData["Title"]</h3>
+
+<div class="row">
+    <div class="col-md-6">
+        <p>Tài khoản của bạn chứa thông tin mà bạn đã cung cấp. phần này cho phép bạn tải về hoặc xóa dữ liệu của bạn.</p>
+        <p>
+            <strong>Xóa dữ liệu này đồng thời sẽ xóa luôn tài khoản của bạn, và không thể khôi phục được.</strong>
+        </p>
+        <form id="download-data" asp-page="DownloadPersonalData" method="post">
+            <button class="btn btn-primary" type="submit">Tải về</button>
+        </form>
+        <p>
+            <a id="delete" asp-page="DeletePersonalData" class="btn btn-danger mt-1">Xóa</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

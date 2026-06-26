@@ -1,0 +1,260 @@
+﻿@model WebApplication1.Models.Entities.Product
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="content p-0">
+    <div class="shadow-sm px-5 py-3 shadow-lg">
+        <h5 class="mb-0 fw-semibold">Thêm sản phẩm mới</h5>
+    </div>
+
+    <div class="px-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card mt-5">
+                    <div class="card-body">
+                        <form id="createProductForm" method="post" enctype="multipart/form-data">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Name" class="control-label">Tên sản phẩm</label>
+                                        <input asp-for="Name" class="form-control" />
+                                        <span asp-validation-for="Name" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Slug" class="control-label"></label>
+                                        <input asp-for="Slug" class="form-control" />
+                                        <span asp-validation-for="Slug" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Description" class="control-label">Mô tả</label>
+                                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="Description" class="text-danger"></span>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Price" class="control-label">Giá</label>
+                                        <input asp-for="Price" class="form-control" id="priceInput" />
+                                        <span asp-validation-for="Price" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="DiscountPrice" class="control-label">Giá sau khi giảm</label>
+                                        <input asp-for="DiscountPrice" class="form-control" id="discountPriceInput" />
+                                        <span asp-validation-for="DiscountPrice" class="text-danger"></span>
+                                        <div id="discountPriceError" class="invalid-feedback d-none">
+                                            Giá sau khi giảm không được lớn hơn giá gốc
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Stock" class="control-label">Tồn kho</label>
+                                        <input asp-for="Stock" class="form-control" />
+                                        <span asp-validation-for="Stock" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Brand" class="control-label">Thương hiệu</label>
+                                        <input asp-for="Brand" class="form-control" />
+                                        <span asp-validation-for="Brand" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Weight" class="control-label">Trọng lượng</label>
+                                        <input asp-for="Weight" class="form-control" />
+                                        <span asp-validation-for="Weight" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="GripSize" class="control-label">Kích thước tay cầm</label>
+                                        <input asp-for="GripSize" class="form-control" />
+                                        <span asp-validation-for="GripSize" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label asp-for="Material" class="control-label">Chất liệu</label>
+                                <input asp-for="Material" class="form-control" />
+                                <span asp-validation-for="Material" class="text-danger"></span>
+                            </div>
+
+
+                            <div class="form-group mb-3">
+                                <label asp-for="CategoryId" class="control-label">Phân loại</label>
+                                <select asp-for="CategoryId" class="form-control"
+                                        asp-items="ViewBag.CategoryId"></select>
+                                <span asp-validation-for="CategoryId" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group form-check mb-3">
+                                <input class="form-check-input" type="checkbox" asp-for="IsFeatured" />
+                                <label class="form-check-label" asp-for="IsFeatured">Lên xu hướng</label>
+                            </div>
+
+                            <!-- Image Upload Section -->
+                            <div class="form-group">
+                                <label class="control-label">Hình ảnh sản phẩm</label>
+                                <input type="file" name="NewImages" class="form-control" accept="image/*" multiple />
+                                <small class="form-text text-muted">Chọn nhiều hình ảnh. Hình đầu tiên sẽ là hình chính.</small>
+                            </div>
+
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary">Tạo sản phẩm</button>
+                                <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+
+
+
+                document.addEventListener("DOMContentLoaded", function () {
+            const priceInput = document.getElementById('priceInput');
+            const discountPriceInput = document.getElementById('discountPriceInput');
+            const discountPriceError = document.getElementById('discountPriceError');
+            const submitButton = document.querySelector('#createProductForm button[type="submit"]');
+
+            const inputs = document.querySelectorAll('input[name="Price"], input[name="DiscountPrice"]');
+            inputs.forEach(input => {
+                // Format khi load
+                if (input.value) {
+                    input.value = parseInt(input.value.replace(/\D/g, "") || 0).toLocaleString("vi-VN");
+                }
+
+                // Format trong khi nhập
+                input.addEventListener("input", function () {
+                    let value = this.value.replace(/\D/g, "");
+                    if (value) {
+                        this.value = parseInt(value, 10).toLocaleString("vi-VN");
+                    } else {
+                        this.value = "";
+                    }
+
+                    // Validate DiscountPrice không được lớn hơn Price
+                    validateDiscountPrice();
+                });
+            });
+
+            function validateDiscountPrice() {
+                const priceValue = parseInt(priceInput.value.replace(/\D/g, "") || 0);
+                const discountPriceValue = parseInt(discountPriceInput.value.replace(/\D/g, "") || 0);
+
+                if (discountPriceValue > 0 && discountPriceValue > priceValue) {
+                    discountPriceInput.classList.add('is-invalid');
+                    discountPriceError.classList.remove('d-none');
+                    discountPriceError.classList.add('d-block');
+                    submitButton.disabled = true;
+                } else {
+                    discountPriceInput.classList.remove('is-invalid');
+                    discountPriceError.classList.remove('d-block');
+                    discountPriceError.classList.add('d-none');
+                    submitButton.disabled = false;
+                }
+            }
+        });
+
+
+
+
+        document.getElementById('createProductForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+
+
+
+                    // 💡 Làm sạch dữ liệu tiền tệ trước khi gửi
+        const priceInputs = ['Price', 'DiscountPrice'];
+        priceInputs.forEach(name => {
+            const input = document.querySelector(`[name="${name}"]`);
+            if (input && input.value) {
+                input.value = input.value.replace(/\D/g, ""); // chỉ giữ lại số
+            }
+        });
+
+
+
+
+            const formData = new FormData(this);
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            // Show loading
+            Swal.fire({
+                title: 'Đang xử lý...',
+                html: 'Đang tạo sản phẩm và upload hình ảnh',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            fetch('/Admin/Products/Create', {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': token
+                },
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    Swal.close();
+                    if (data.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Thành công!',
+                            text: data.message || 'Sản phẩm đã được tạo thành công.',
+                            timer: 2000,
+                            showConfirmButton: false
+                        }).then(() => {
+                            window.location.href = '/Admin/Products/Index';
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi!',
+                            text: data.message || 'Có lỗi xảy ra khi tạo sản phẩm.'
+                        });
+                    }
+                })
+                .catch(error => {
+                    Swal.close();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Lỗi!',
+                        text: 'Đã có lỗi xảy ra khi gửi yêu cầu.'
+                    });
+                });
+        });
+    </script>
+}

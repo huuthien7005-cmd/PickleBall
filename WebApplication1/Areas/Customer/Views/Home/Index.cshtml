@@ -1,0 +1,352 @@
+﻿@using WebApplication1.Models.Entities
+@{
+    ViewData["Title"] = "Trang Chủ - Vợt Pickleball";
+    var banners = ViewBag.Banners as List<Banner>;
+    var featuredProducts = ViewBag.FeaturedProducts as List<Product>;
+    var otherProducts = ViewBag.OtherProducts as List<Product>;
+}
+
+@Html.AntiForgeryToken()
+
+<main class="body">
+    <div class="container">
+        <!-- Banner Carousel -->
+        @if (banners != null && banners.Any())
+        {
+            <section class="carousel mt-4">
+                <div id="carouselExampleAutoplaying" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        @for (int i = 0; i < banners.Count; i++)
+                        {
+                            <div class="carousel-item @(i == 0 ? "active" : "")">
+                                <img src="@banners[i].ImageUrl" class="d-block w-100" alt="Banner @(i + 1)">
+                            </div>
+                        }
+                    </div>
+                    @if (banners.Count > 1)
+                    {
+                        <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleAutoplaying"
+                                data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleAutoplaying"
+                                data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                        </button>
+                    }
+                </div>
+            </section>
+        }
+
+        <!-- Featured Products Section -->
+        @if (featuredProducts != null && featuredProducts.Any())
+        {
+            <section class="mt-5">
+                <div class="d-flex flex-column align-items-center">
+                    <div class="box-header">
+                        <h3 class="text-center mb-3">Sản Phẩm Xu Hướng</h3>
+                    </div>
+
+                    <div class="row mt-3 row-gap-4 w-100">
+                        @foreach (var product in featuredProducts)
+                        {
+                            var primaryImage = product.Images?.OrderBy(i => i.DisplayOrder).FirstOrDefault();
+                            var imageUrl = primaryImage != null ? primaryImage.ImageUrl : "/img/product/default.jpg";
+                            var hasDiscount = product.DiscountPrice.HasValue && product.DiscountPrice.Value < product.Price;
+                            var displayPrice = hasDiscount ? product.DiscountPrice.Value : product.Price;
+                            var discountPercent = hasDiscount ? Math.Round((product.Price - product.DiscountPrice.Value) /
+                            product.Price * 100) : 0;
+
+                            <div class="col-6 col-md-4 col-xl-2">
+                                <div class="card position-relative custom-card-hover p-1">
+                                    <a href="/product/@product.Slug" class="nav-link p-2">
+                                        <img src="@imageUrl" class="img-fluid card-img-top" alt="@product.Name">
+                                    </a>
+                                    <div class="card-body p-2">
+                                        <a class="nav-link fs-7" href="/product/@product.Slug">
+                                            @product.Name
+                                        </a>
+
+                                        <div class="d-flex align-items-center justify-content-start gap-2">
+                                            <p class="text-danger fw-bold mb-0">
+                                                @displayPrice.ToString("N0")đ
+                                            </p>
+                                            @if (hasDiscount)
+                                            {
+                                                <p class="mb-0 fs-8 text-decoration-line-through">
+                                                    @product.Price.ToString("N0")đ
+                                                </p>
+                                            }
+                                        </div>
+                                    </div>
+
+
+                                    <div class="d-flex gap-1">
+                                        <button class="btn btn-danger w-50" onclick="buyNow(@product.Id)">Mua</button>
+
+                                        <button class="btn btn-outline-danger w-50" onclick="addToCart(@product.Id)">
+                                            <i class="fa-solid fa-cart-plus"></i>
+                                        </button>
+                                    </div>
+
+                                    @if (hasDiscount)
+                                    {
+                                        <span class="badge text-bg-danger position-absolute p-2" style="top: 10px; right: 10px;">
+                                            -@discountPercent%
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                            
+                        }
+                    </div>
+
+                    @if (featuredProducts.Count >= 6)
+                    {
+                        <a href="@Url.Action("Index", "Products", new { area = "Customer", featured = true })"
+                           class="btn btn-danger px-5 mt-4">
+                            Xem Tất Cả <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    }
+                </div>
+            </section>
+        }
+
+        <!-- Other Products Section -->
+        @if (otherProducts != null && otherProducts.Any())
+        {
+            <section class="mt-5">
+                <div class="d-flex flex-column align-items-center">
+                    <div class="box-header">
+                        <h3 class="text-center mb-3">Sản Phẩm Khác</h3>
+                    </div>
+
+                    <div class="row mt-3 row-gap-4 w-100">
+                        @foreach (var product in otherProducts)
+                        {
+                            var primaryImage = product.Images?.OrderBy(i => i.DisplayOrder).FirstOrDefault();
+                            var imageUrl = primaryImage != null ? primaryImage.ImageUrl : "/img/product/default.jpg";
+                            var hasDiscount = product.DiscountPrice.HasValue && product.DiscountPrice.Value < product.Price;
+                            var displayPrice = hasDiscount ? product.DiscountPrice.Value : product.Price;
+                            var discountPercent = hasDiscount ? Math.Round((product.Price - product.DiscountPrice.Value) /
+                            product.Price * 100) : 0;
+
+                            <div class="col-6 col-md-4 col-xl-2">
+                                <div class="card position-relative custom-card-hover p-1">
+                                    <a href="/product/@product.Slug" class="nav-link p-2">
+                                        <img src="@imageUrl" class="img-fluid card-img-top" alt="@product.Name">
+                                    </a>
+                                    <div class="card-body p-2">
+                                        <a class="nav-link fs-7" href="/product/@product.Slug">
+                                            @product.Name
+                                        </a>
+
+                                        <div class="d-flex align-items-center justify-content-start gap-2">
+                                            <p class="text-danger fw-bold mb-0">
+                                                @displayPrice.ToString("N0")đ
+                                            </p>
+                                            @if (hasDiscount)
+                                            {
+                                                <p class="mb-0 fs-8 text-decoration-line-through">
+                                                    @product.Price.ToString("N0")đ
+                                                </p>
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex gap-1">
+                                        <button class="btn btn-danger w-50" onclick="buyNow(@product.Id)">Mua</button>
+
+                                        <button class="btn btn-outline-danger w-50" onclick="addToCart(@product.Id)">
+                                            <i class="fa-solid fa-cart-plus"></i>
+                                        </button>
+                                    </div>
+
+                                    @if (hasDiscount)
+                                    {
+                                        <span class="badge text-bg-danger position-absolute p-2" style="top: 10px; right: 10px;">
+                                            -@discountPercent%
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (otherProducts.Count >= 12)
+                    {
+                        <a href="@Url.Action("Index", "Products", new { area = "Customer" })" class="btn btn-danger px-5 mt-4">
+                            Xem Tất Cả <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    }
+                </div>
+            </section>
+        }
+
+        <!-- Features Section -->
+        <section class="mt-5 mb-5">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-xl-3 col-md-6 col-sm-12 text-center p-4">
+                        <div class="d-flex flex-column align-items-center justify-content-center h-100">
+                            <i class="fa-solid fa-trophy fs-1 text-danger mb-3"></i>
+                            <h6 class="fw-bold my-3">Sản Phẩm Chất Lượng</h6>
+                            <small>Vợt pickleball chính hãng, chất lượng cao từ các thương hiệu uy tín</small>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 col-sm-12 text-center p-4">
+                        <div class="d-flex flex-column align-items-center justify-content-center h-100">
+                            <i class="fa-solid fa-headset fs-1 text-danger mb-3"></i>
+                            <h6 class="fw-bold my-3">Hỗ Trợ 24/7</h6>
+                            <small>Đội ngũ tư vấn chuyên nghiệp, sẵn sàng hỗ trợ bạn mọi lúc</small>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 col-sm-12 text-center p-4">
+                        <div class="d-flex flex-column align-items-center justify-content-center h-100">
+                            <i class="fa-solid fa-truck-fast fs-1 text-danger mb-3"></i>
+                            <h6 class="fw-bold my-3">Giao Hàng Nhanh</h6>
+                            <small>Giao hàng toàn quốc, nhanh chóng và an toàn</small>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 col-sm-12 text-center p-4">
+                        <div class="d-flex flex-column align-items-center justify-content-center h-100">
+                            <i class="fa-solid fa-shield-halved fs-1 text-danger mb-3"></i>
+                            <h6 class="fw-bold my-3">Bảo Hành Uy Tín</h6>
+                            <small>Chính sách bảo hành rõ ràng, đổi trả linh hoạt</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        // Auto play carousel
+        var myCarousel = document.querySelector('#carouselExampleAutoplaying')
+        if (myCarousel) {
+            var carousel = new bootstrap.Carousel(myCarousel, {
+                interval: 3000,
+                ride: 'carousel'
+            })
+        }
+
+
+        // Add to cart functionality
+        function addToCart(productId) {
+
+            // Get antiforgery token
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            // Use jQuery for easier handling
+            $.ajax({
+                url: '@Url.Action("AddToCart", "CartItems", new { area = "Customer" })',
+                type: 'POST',
+                data: {
+                    productId: productId,
+                    quantity: 1,
+                    __RequestVerificationToken: token
+                },
+                success: function(data) {
+                    if (data.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Thành công!',
+                            text: 'Đã thêm sản phẩm vào giỏ hàng thành công!',
+                            showConfirmButton: false,
+                            timer: 1500
+                        });
+                        // Optionally update cart count in header
+                        if (data.cartCount) {
+                            const cartBadge = document.querySelector('.cart-count');
+                            if (cartBadge) {
+                                cartBadge.textContent = data.cartCount;
+                            }
+                        }
+                    } else {
+                        // Check if need to login
+                        if (data.requireLogin) {
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'Yêu cầu đăng nhập',
+                                text: data.message,
+                                showCancelButton: true,
+                                confirmButtonText: 'Đăng nhập ngay',
+                                cancelButtonText: 'Để sau',
+                                confirmButtonColor: '#dc3545'
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    window.location.href = '/Identity/Account/Login?returnUrl=' + encodeURIComponent(window.location.pathname);
+                                }
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi!',
+                                text: data.message || 'Có lỗi xảy ra. Vui lòng thử lại!'
+                            });
+                        }
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error:', error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Lỗi!',
+                        text: 'Có lỗi xảy ra. Vui lòng thử lại!'
+                    });
+                }
+            });
+        }
+
+        // Buy now functionality - Add to cart then redirect to cart page
+        function buyNow(productId) {
+            // Get antiforgery token
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            // Use jQuery for easier handling
+            $.ajax({
+                url: '@Url.Action("AddToCart", "CartItems", new { area = "Customer" })',
+                type: 'POST',
+                data: {
+                    productId: productId,
+                    quantity: 1,
+                    __RequestVerificationToken: token
+                },
+                success: function(data) {
+                    if (data.success) {
+                        // Redirect to cart page immediately without showing swal
+                        window.location.href = '@Url.Action("Index", "CartItems", new { area = "Customer" })';
+                    } else {
+                        // Check if need to login
+                        if (data.requireLogin) {
+                            // Redirect to login page
+                            window.location.href = '/Identity/Account/Login?returnUrl=' + encodeURIComponent(window.location.pathname);
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi!',
+                                text: data.message || 'Có lỗi xảy ra. Vui lòng thử lại!'
+                            });
+                        }
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error:', error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Lỗi!',
+                        text: 'Có lỗi xảy ra. Vui lòng thử lại!'
+                    });
+                }
+            });
+        }
+
+    </script>
+}

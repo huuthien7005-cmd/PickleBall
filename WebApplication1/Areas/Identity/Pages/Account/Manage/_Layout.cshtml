@@ -1,0 +1,43 @@
+﻿@{
+    // Tự động chọn layout dựa trên role của user
+    var isAdmin = User.IsInRole("Admin") || User.IsInRole("Staff");
+
+    if (ViewData.TryGetValue("ParentLayout", out var parentLayout) && parentLayout != null)
+    {
+        Layout = parentLayout.ToString();
+    }
+    else if (isAdmin)
+    {
+        // Nếu là Admin hoặc Staff, dùng Admin Layout
+        Layout = "/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    }
+    else
+    {
+        // User thường dùng layout gốc
+        Layout = "/Areas/Identity/Pages/_Layout.cshtml";
+    }
+}
+
+<div class="container mt-4 mb-4">
+
+    <h1>Cài đặt tài khoản</h1>
+
+    <div>
+        <h2>Thay đổi cài đặt tài khoản của bạn</h2>
+        <hr />
+        <div class="row">
+            <div class="col-md-3">
+                <partial name="_ManageNav" />
+            </div>
+            <div class="col-md-9">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+@section Scripts {
+    @RenderSection("Scripts", required: false)
+}

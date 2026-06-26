@@ -1,0 +1,178 @@
+@using WebApplication1.Areas.Admin.ViewModels
+@model UserViewModel
+
+@{
+    ViewData["Title"] = "Thêm Người Dùng Mới";
+}
+
+<div class="content p-0">
+    <div class="shadow-sm px-5 py-3 shadow-lg">
+        <h5 class="mb-0 fw-semibold">Thêm Người Dùng Mới</h5>
+    </div>
+
+    <div class="px-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card mt-5">
+                    <div class="card-body">
+                        <form asp-action="Create" method="post" id="createUserForm">
+                            <div asp-validation-summary="ModelOnly" class="text-danger" id="validationSummary"></div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="FullName" class="form-label">Họ và Tên *</label>
+                                        <input asp-for="FullName" class="form-control" placeholder="Nhập họ và tên đầy đủ" required />
+                                        <span asp-validation-for="FullName" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Email" class="form-label">Email *</label>
+                                        <input asp-for="Email" type="email" class="form-control" placeholder="Nhập địa chỉ email" required />
+                                        <span asp-validation-for="Email" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="PhoneNumber" class="form-label">Số Điện Thoại</label>
+                                        <input asp-for="PhoneNumber" class="form-control" placeholder="Nhập số điện thoại" />
+                                        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Role" class="form-label">Vai Trò *</label>
+                                        <select asp-for="Role" class="form-select" required>
+                                            <option value="Customer">Khách Hàng</option>
+                                            <option value="Staff">Nhân Viên</option>
+                                            <option value="Admin">Quản Trị Viên</option>
+                                        </select>
+                                        <span asp-validation-for="Role" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" asp-for="IsBlocked" />
+                                    <label class="form-check-label">
+                                        Khóa tài khoản sau khi tạo
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Lưu ý:</strong> Mật khẩu mặc định là <strong>123123</strong>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a asp-action="Index" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left"></i> Quay Lại
+                                </a>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-user-plus"></i> Tạo Người Dùng
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        $(document).ready(function() {
+            // Format phone number
+            $('#PhoneNumber').on('input', function() {
+                var phone = $(this).val().replace(/\D/g, '');
+                if (phone.length >= 10) {
+                    phone = phone.substring(0, 10);
+                    $(this).val(phone);
+                }
+            });
+
+            // Handle form submission
+            $('#createUserForm').on('submit', function(e) {
+                e.preventDefault();
+
+                // Clear previous validation errors
+                $('.text-danger').text('');
+                $('#validationSummary').html('');
+
+                var form = $(this);
+                var formData = new FormData(this);
+                var token = $('input[name="__RequestVerificationToken"]').val();
+
+                // Show loading
+                Swal.fire({
+                    title: 'Đang xử lý...',
+                    text: 'Vui lòng đợi',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                $.ajax({
+                    url: form.attr('action'),
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: {
+                        'RequestVerificationToken': token
+                    },
+                    success: function(response) {
+                        Swal.close();
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Thành công!',
+                                text: response.message || 'Người dùng đã được tạo thành công.',
+                                timer: 2000,
+                                showConfirmButton: false
+                            }).then(() => {
+                                window.location.href = '/Admin/Users/Index';
+                            });
+                        } else {
+                            // Display validation errors
+                            if (response.errors) {
+                                var errorHtml = '<ul class="mb-0">';
+                                $.each(response.errors, function(key, value) {
+                                    errorHtml += '<li>' + value + '</li>';
+                                    // Also show error next to field
+                                    $('span[data-valmsg-for="' + key + '"]').text(value);
+                                });
+                                errorHtml += '</ul>';
+                                $('#validationSummary').html(errorHtml);
+                            }
+
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi!',
+                                text: response.message || 'Có lỗi xảy ra khi tạo người dùng.'
+                            });
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        Swal.close();
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi!',
+                            text: 'Đã có lỗi xảy ra khi gửi yêu cầu. Vui lòng thử lại.'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+}

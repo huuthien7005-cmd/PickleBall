@@ -1,0 +1,200 @@
+﻿@using WebApplication1.Areas.Admin.ViewModels
+@model ProductListViewModel
+
+@{
+    ViewData["Title"] = "Quản Lý Sản Phẩm";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="content p-0">
+
+    <div class="shadow-sm px-5 py-3 shadow-lg">
+        <h5 class="mb-0 fw-semibold">Quản Lý Sản Phẩm</h5>
+    </div>
+
+    <div class="px-5">
+        <div class="d-flex justify-content-between align-items-center mt-5">
+            <a asp-action="Create" class="btn btn-danger">
+                Thêm Sản Phẩm Mới
+                <i class="fas fa-plus"></i>
+            </a>
+        </div>
+
+        <table class="table table-striped my-5">
+            <thead>
+                <tr>
+                    <th>Ảnh</th>
+                    <th>Tên Sản Phẩm</th>
+                    <th>Danh Mục</th>
+                    <th>Giá Gốc</th>
+                    <th>Giảm Sau Giảm</th>
+                    <th>Xu hướng</th>
+                    <th>Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Products.Any())
+                {
+                    @foreach (var product in Model.Products)
+                    {
+                        <tr>
+                            <td>
+                                @if (!string.IsNullOrEmpty(product.MainImageUrl))
+                                {
+                                    <img src="@product.MainImageUrl" alt="@product.Name" class="img-fluid"
+                                         style="width: 50px; height: 50px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    <img src="~/img/icon/placeholder.jpg" alt="@product.Name" class="img-fluid"
+                                         style="width: 50px; height: 50px; object-fit: cover;">
+                                }
+                            </td>
+                            <td>@product.Name</td>
+                            <td>@product.CategoryName</td>
+                            <td>@product.Price.ToString("N0")đ</td>
+                            <td><span class="text-danger">@product.DiscountPrice?.ToString("N0")đ</span></td>
+                            @* <td>
+                                @if (product.DiscountPrice > 0)
+                                {
+                                    <span class="text-danger">@product.DiscountPercent%</span>
+                                }
+                                else
+                                {
+                                    <span>-</span>
+                                }
+                            </td> *@
+                            <td>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" @(product.IsFlashSale ? "checked" : "")
+                                           onchange="toggleFlashSale(@product.Id, this.checked)">
+                                </div>
+                            </td>
+                            <td>
+                                <button class="btn btn-danger btn-sm" onclick="deleteProduct(@product.Id)">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                <a asp-action="Edit" asp-route-id="@product.Id" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center">
+                            Chưa có sản phẩm nào
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <div class="w-100 d-flex align-items-center justify-content-center mt-3">
+                @Html.Pagination("Index", "Products", Model.CurrentPage, Model.TotalPages)
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleFlashSale(productId, isFlashSale) {
+            fetch(`/Admin/Products/ToggleFlashSale/${productId}?isFlashSale=${isFlashSale}`, {
+                method: 'POST'
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        // Swal.fire({
+                        //     icon: 'success',
+                        //     title: 'Thành công!',
+                        //     text: data.message,
+                        //     timer: 1500,
+                        //     showConfirmButton: false,
+                        //     allowOutsideClick: false,
+                        //     allowEscapeKey: false,
+                        // });
+                    } else {
+                        Swal.fire('Lỗi!', data.message, 'error');
+                        location.reload();
+                    }
+                })
+                .catch((error) => {
+                    console.error('Error:', error);
+                    Swal.fire('Lỗi!', 'Có lỗi xảy ra khi cập nhật. Vui lòng thử lại.', 'error');
+                    location.reload();
+                });
+        }
+
+        function deleteProduct(id) {
+            Swal.fire({
+                title: 'Xóa sản phẩm?',
+                text: 'Bạn có chắc chắn muốn xóa sản phẩm này?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Xóa',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                    const token = tokenInput ? tokenInput.value : '';
+
+                    fetch(`/Admin/Products/Delete/${id}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': token
+                        }
+                    })
+                        .then(response => {
+                            if (response.ok) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Đã xóa!',
+                                    text: 'Sản phẩm đã được xóa thành công.',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    // Reload Lại bảng để cập nhật prodncut mới
+                                    location.reload();
+                                });
+                            } else if (response.status === 400) {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Lỗi xác thực!',
+                                    text: 'Thiếu hoặc sai AntiForgeryToken.'
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Lỗi!',
+                                    text: 'Không thể xóa sản phẩm. Vui lòng thử lại.'
+                                });
+                            }
+                        })
+                        .catch(() => {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi mạng!',
+                                text: 'Đã có lỗi xảy ra khi gửi yêu cầu.'
+                            });
+                        });
+                }
+            });
+        }
+
+    </script>
+}

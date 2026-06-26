@@ -1,0 +1,254 @@
+@model WebApplication1.Areas.Admin.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="content p-0">
+    <div class="shadow-sm px-5 py-3 shadow-lg">
+        <h5 class="mb-0 fw-semibold">Admin Dashboard</h5>
+    </div>
+
+    <div class="px-5">
+        <div class="row mt-5">
+            <div class="col-12 col-md-4 col-xl-3">
+                <div class="card mb-3">
+                    <div class="row g-0">
+                        <div class="col-md-4 bg-danger d-flex align-items-center justify-content-center">
+                            <i class="fa-solid fa-money-bills text-white fs-4"></i>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="card-body">
+                                <p class="card-title fw-medium fs-5">Đơn Hàng</p>
+                                <h5 class="fw-bold">@Model.TotalOrders</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4 col-xl-3">
+                <div class="card mb-3">
+                    <div class="row g-0">
+                        <div class="col-md-4 bg-success d-flex align-items-center justify-content-center">
+                            <i class="fa-solid fa-dollar-sign text-white fs-4"></i>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="card-body">
+                                <p class="card-title fw-medium fs-5">Doanh Thu</p>
+                                <h5 class="fw-bold">@Model.TotalRevenue.ToString("N0")đ</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4 col-xl-3">
+                <div class="card mb-3">
+                    <div class="row g-0">
+                        <div class="col-md-4 bg-primary d-flex align-items-center justify-content-center">
+                            <i class="fa-brands fa-slack text-white fs-4"></i>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="card-body">
+                                <p class="card-title fw-medium fs-5">Sản Phẩm</p>
+                                <h5 class="fw-bold">@Model.TotalProducts</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4 col-xl-3">
+                <div class="card mb-3">
+                    <div class="row g-0">
+                        <div class="col-md-4 bg-warning d-flex align-items-center justify-content-center">
+                            <i class="fa-solid fa-users text-white fs-4"></i>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="card-body">
+                                <p class="card-title fw-medium fs-5">Người Dùng</p>
+                                <h5 class="fw-bold">@Model.TotalCustomers</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* <div class="row mt-5">
+            <div class="p-4 shadow-sm border rounded-2">
+                <p class="fs-5 fw-bold mb-4">Đơn Hàng Cần Xác Nhận</p>
+                <table class="table table-striped" id="ordersTable">
+                    <thead>
+                        <tr>
+                            <th>Khách Hàng</th>
+                            <th>Ngày Đặt Hàng</th>
+                            <th>Giỏ Hàng</th>
+                            <th>Trạng Thái</th>
+                            <th>Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody">
+                        <tr>
+                            <td colspan="5" class="text-center">Đang tải...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div> *@
+
+        <div class="row mt-5">
+            <div class="col-12 col-md-7 shadow-sm border rounded-2">
+                <div class="chart-header d-flex align-items-center justify-content-between p-4">
+                    <p class="fs-5 fw-bold">Biểu Đồ Doanh Thu</p>
+                    <select class="form-control w-25" id="monthFilter">
+                        <option value="">Tất cả</option>
+                    </select>
+                </div>
+                <canvas id="revenueChart"></canvas>
+            </div>
+
+            <div class="col-12 col-md-5">
+                <div class="p-4 shadow-sm border rounded-2">
+                    <div class="bloc-title">
+                        <p class="fw-bold fs-5">Người Dùng Mới (hiển thị 5 người đăng ký gần nhất)</p>
+                    </div>
+                    <div>
+                        @if (Model.RecentUsers != null && Model.RecentUsers.Any())
+                        {
+                            foreach (var user in Model.RecentUsers)
+                            {
+                                <div class="card mb-3">
+                                    <div class="row g-0 px-4 py-2">
+                                        <div class="col-md-2 d-flex align-items-center justify-content-between">
+                                            <img src="~/img/icon/avatar.png" class="img-fluid rounded-circle w-100 m-auto h-auto" alt="Avatar">
+                                        </div>
+                                        <div class="col-md-10">
+                                            <div class="card-body d-flex align-items-center justify-content-between">
+                                                <div>
+                                                    <h5 class="card-title">@user.FullName</h5>
+                                                    <p class="mb-0 text-secondary fs-6">@user.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+                                                </div>
+                                                @* <a href="/Admin/Users/Details/@user.Id" class="text-bg-primary btn">Xem Chi Tiết</a> *@
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="text-center">Chưa có người dùng mới</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Dashboard JavaScript - Simplified version using server-side data
+        $(document).ready(function() {
+            // Initialize chart with data from Model
+            initializeChart();
+            populateMonthFilter();
+        });
+
+        function initializeChart() {
+            const ctx = document.getElementById('revenueChart');
+            if (!ctx) return;
+
+            // Get data from Model (passed from server)
+            const monthlyRevenue = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyRevenue));
+
+            const chartData = {
+                labels: ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6',
+                         'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'],
+                values: monthlyRevenue
+            };
+
+            setupChart(chartData);
+        }
+
+        function setupChart(data) {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+
+            if (window.revenueChart && typeof window.revenueChart.destroy === 'function') {
+                window.revenueChart.destroy();
+            }
+
+            window.revenueChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels || [],
+                    datasets: [{
+                        label: "Doanh Thu (VNĐ)",
+                        backgroundColor: "rgba(75, 192, 192, 0.2)",
+                        borderColor: "rgba(75, 192, 192, 1)",
+                        borderWidth: 1,
+                        data: data.values || []
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return new Intl.NumberFormat('vi-VN').format(value) + 'đ';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    label += new Intl.NumberFormat('vi-VN').format(context.parsed.y) + 'đ';
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function populateMonthFilter() {
+            const select = $('#monthFilter');
+            select.empty().append('<option value="">Tất cả</option>');
+
+            for (let i = 1; i <= 12; i++) {
+                select.append(`<option value="${i}">Tháng ${i}</option>`);
+            }
+        }
+
+        // Event handler for month filter
+        $('#monthFilter').change(function() {
+            const selectedMonth = $(this).val();
+            if (selectedMonth === '') {
+                // Show all months
+                initializeChart();
+            } else {
+                // Filter to show only selected month
+                const monthlyRevenue = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyRevenue));
+                const monthIndex = parseInt(selectedMonth) - 1;
+
+                const chartData = {
+                    labels: [`Tháng ${selectedMonth}`],
+                    values: [monthlyRevenue[monthIndex]]
+                };
+
+                setupChart(chartData);
+            }
+        });
+    </script>
+}

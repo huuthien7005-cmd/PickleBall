@@ -1,0 +1,175 @@
+@using WebApplication1.Areas.Admin.ViewModels
+@model BannerListViewModel
+
+@{
+    ViewData["Title"] = "Quản Lý Banner";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="content p-0">
+
+    <div class="shadow-sm px-5 py-3 shadow-lg">
+        <h5 class="mb-0 fw-semibold">Quản Lý Banner</h5>
+    </div>
+
+    <div class="px-5">
+        <div class="d-flex justify-content-between align-items-center mt-5">
+            <a asp-action="Create" class="btn btn-danger">
+                Thêm Banner Mới
+                <i class="fas fa-plus"></i>
+            </a>
+        </div>
+
+        <table class="table table-striped my-5">
+            <thead>
+                <tr>
+                    <th>Ảnh</th>
+                    <th>Thứ Tự</th>
+                    <th>Trạng Thái</th>
+                    <th>Ngày Tạo</th>
+                    <th>Hoạt Động</th>
+                    <th>Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Banners.Any())
+                {
+                    @foreach (var banner in Model.Banners)
+                    {
+                        <tr>
+                            <td>
+                                @if (!string.IsNullOrEmpty(banner.ImageUrl))
+                                {
+                                    <img src="@banner.ImageUrl" alt="Banner @banner.Id" class="img-fluid"
+                                         style="width: 120px; height: 60px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    <img src="~/img/icon/placeholder.jpg" alt="Banner @banner.Id" class="img-fluid"
+                                         style="width: 120px; height: 60px; object-fit: cover;">
+                                }
+                            </td>
+                            <td>@banner.DisplayOrder</td>
+                            <td>
+                                <span class="badge @(banner.IsActive ? "bg-success" : "bg-secondary")">
+                                    @banner.StatusDisplay
+                                </span>
+                            </td>
+                            <td>@banner.CreatedAtFormatted</td>
+                            <td>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" @(banner.IsActive ? "checked" : "")
+                                           onchange="toggleActive(@banner.Id, this.checked)">
+                                </div>
+                            </td>
+                            <td>
+                                <button class="btn btn-danger btn-sm" onclick="deleteBanner(@banner.Id)">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                <a asp-action="Edit" asp-route-id="@banner.Id" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            Chưa có banner nào
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleActive(bannerId, isActive) {
+            fetch(`/Admin/Banners/ToggleActive/${bannerId}?isActive=${isActive}`, {
+                method: 'POST'
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        // Success - no alert needed
+                    } else {
+                        Swal.fire('Lỗi!', data.message, 'error');
+                        location.reload();
+                    }
+                })
+                .catch((error) => {
+                    console.error('Error:', error);
+                    Swal.fire('Lỗi!', 'Có lỗi xảy ra khi cập nhật. Vui lòng thử lại.', 'error');
+                    location.reload();
+                });
+        }
+
+        function deleteBanner(id) {
+            Swal.fire({
+                title: 'Xóa banner?',
+                text: 'Bạn có chắc chắn muốn xóa banner này?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Xóa',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                    const token = tokenInput ? tokenInput.value : '';
+
+                    fetch(`/Admin/Banners/Delete/${id}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': token
+                        }
+                    })
+                        .then(response => {
+                            if (response.ok) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Đã xóa!',
+                                    text: 'Banner đã được xóa thành công.',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            } else if (response.status === 400) {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Lỗi xác thực!',
+                                    text: 'Thiếu hoặc sai AntiForgeryToken.'
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Lỗi!',
+                                    text: 'Không thể xóa banner. Vui lòng thử lại.'
+                                });
+                            }
+                        })
+                        .catch(() => {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi mạng!',
+                                text: 'Đã có lỗi xảy ra khi gửi yêu cầu.'
+                            });
+                        });
+                }
+            });
+        }
+
+    </script>
+}
